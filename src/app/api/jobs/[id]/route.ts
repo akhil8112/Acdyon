@@ -7,13 +7,7 @@ export async function GET(
 ) {
   try {
     const id = params.id;
-    
-    // Safely retrieve the job from the store
-    const allJobs = typeof store.getAllJobs === 'function' 
-      ? store.getAllJobs() 
-      : (typeof store.getJobs === 'function' ? store.getJobs() : store.jobs || []);
-      
-    const job = allJobs.find((j: any) => j.externalId === id);
+    const job = store.getJob(id);
 
     if (!job) {
       return NextResponse.json({ error: 'Job not found' }, { status: 404 });
@@ -21,7 +15,7 @@ export async function GET(
 
     return NextResponse.json(job);
   } catch (error) {
-    console.error(`Error fetching job ${params.id}:`, error);
+    console.error(`[phantom] Error fetching job ${params.id}:`, error);
     return NextResponse.json(
       { error: 'Internal Server Error' },
       { status: 500 }
