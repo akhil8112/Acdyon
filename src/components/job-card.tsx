@@ -7,6 +7,31 @@ interface JobCardProps {
   job: Job;
 }
 
+function cleanHtml(raw: string): string {
+  if (!raw) return '';
+  let decoded = raw
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#039;/g, "'")
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, ' ');
+
+  // Handle double encoded entities if present
+  if (decoded.includes('&lt;') || decoded.includes('&gt;')) {
+    decoded = decoded
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#039;/g, "'")
+      .replace(/&#39;/g, "'")
+      .replace(/&nbsp;/g, ' ');
+  }
+
+  return decoded;
+}
+
 export function JobCard({ job }: JobCardProps) {
   const [expanded, setExpanded] = useState(false);
 
@@ -68,12 +93,12 @@ export function JobCard({ job }: JobCardProps) {
       </div>
 
       {expanded && (
-        <div className="px-5 pb-5 pt-2 border-t border-zinc-800/50 animate-fade-in bg-zinc-900/20">
-          <div className="prose prose-invert prose-sm max-w-none text-zinc-400">
-            {/* If the description has HTML, dangerouslySetInnerHTML could be used. Using standard text for safety/simplicity unless HTML is guaranteed safe. Assuming plain text/markdown here. */}
-            <p className="whitespace-pre-wrap">{job.description}</p>
-          </div>
-          <div className="mt-4 flex justify-end">
+        <div className="px-5 pb-5 pt-3 border-t border-zinc-800/50 animate-fade-in bg-zinc-900/30">
+          <div 
+            className="text-sm leading-relaxed text-zinc-300 space-y-3 [&_p]:mb-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:mb-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:mb-3 [&_li]:mb-1 [&_a]:text-emerald-400 [&_a]:underline [&_h1]:text-base [&_h1]:font-semibold [&_h1]:text-zinc-100 [&_h1]:mt-4 [&_h1]:mb-2 [&_h2]:text-sm [&_h2]:font-semibold [&_h2]:text-zinc-100 [&_h2]:mt-3 [&_h2]:mb-1.5 [&_h3]:text-sm [&_h3]:font-medium [&_h3]:text-zinc-200 [&_strong]:text-zinc-100"
+            dangerouslySetInnerHTML={{ __html: cleanHtml(job.description) }}
+          />
+          <div className="mt-5 pt-3 border-t border-zinc-800/40 flex justify-end">
             <a 
               href={job.url} 
               target="_blank" 
